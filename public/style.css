@@ -11,13 +11,14 @@ header{background:var(--state);padding:14px max(16px,calc(50vw - 560px)) 12px}
 .go a{background:#0009;border:1px solid #ffffff40;border-radius:8px;padding:12px 14px;text-decoration:none;color:var(--text);min-width:0}
 .go b{display:block;color:var(--sign)}.go span{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .go .main{background:var(--sign);color:#14202a}.go .main b{color:#14202a}
+#radio .go a{background:var(--panel);border-color:var(--line)}
 .go a:hover,nav a:hover,button:hover{outline:2px solid var(--text)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 #age{margin:10px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
 body.alarm{--state:#b00f1e}body.alarm #strip{animation:alarm 1.2s steps(1) infinite}body.alarm .ask{color:#fff}
 body.warn #says{color:#ffb657}body.calm #says{color:#a9ec8e}
 @keyframes blink{50%{color:#fff}}@keyframes alarm{50%{background:#5c0710}}
-nav{display:flex;gap:8px;padding:12px max(16px,calc(50vw - 560px));border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(16px,calc(50vw - 560px));border-bottom:1px solid var(--line)}
 nav a,button{font:inherit;font-weight:650;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 16px;text-decoration:none;cursor:pointer}
 main{max-width:1120px;margin:auto;padding:0 0 30px}section{padding:26px 16px 10px}@media(min-width:1152px){section{padding-inline:0}}
 h1{font-size:26px;margin:0 0 14px;line-height:1.2}h2{font-size:17px;margin:18px 0 8px}
