@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LCC Alerts</title>
+<meta name="description" content="Alta interlodge, SR-210 road status, weather and webcams for Little Cottonwood Canyon.">
+<meta name="theme-color" content="#0d1b26">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body class="wait">
+<div id="strip"><span class="ask">IS ALTA INTERLODGED?</span> <strong id="says" role="status">CHECKING…</strong></div>
+<header>
+ <p id="why">Reading Alta and UDOT…</p>
+ <div class="go">
+  <a class="main" href="https://x.com/AltaCentral" target="_blank" rel="noopener"><b>@AltaCentral ↗</b><span>Town dispatch. First official word.</span></a>
+  <a id="udot" href="https://cottonwoodcanyons.udot.utah.gov/canyon-road-information/" target="_blank" rel="noopener"><b>UDOT canyon updates ↗</b><span>Checking…</span></a>
+  <a id="alta" href="https://www.alta.com/weather" target="_blank" rel="noopener"><b>Alta road status ↗</b><span>Checking…</span></a>
+  <a href="tel:+18017423403"><b>☎ 801-742-3403</b><span>Town of Alta recorded line</span></a>
+ </div>
+ <p id="age"></p>
+</header>
+<nav><a href="#road">Road</a><a href="#weather">Weather</a><a href="#cams">Webcams</a></nav>
+<main>
+<section id="road"><h1>Road &amp; warnings</h1>
+ <div id="warnings"></div>
+ <div class="two"><div><h2>UDOT canyon posts</h2><div id="posts" class="rows">Checking…</div></div>
+ <div><h2>UDOT Traffic · SR-210</h2><div id="traffic" class="rows">Checking…</div>
+ <p class="links"><a href="https://x.com/UDOTcottonwoods" target="_blank" rel="noopener">@UDOTcottonwoods ↗</a><a href="https://x.com/AltaAlerts" target="_blank" rel="noopener">@AltaAlerts ↗</a><a href="https://x.com/SnowbirdAlerts" target="_blank" rel="noopener">@SnowbirdAlerts ↗</a><a href="https://www.udottraffic.utah.gov/" target="_blank" rel="noopener">Traffic map ↗</a></p></div></div>
+</section>
+<section id="weather"><h1>Weather &amp; snow</h1>
+ <div class="two" id="reports">Checking…</div>
+ <h2>Next 24 hours near 9,800 ft</h2><div class="scroll"><table id="hours"></table></div>
+ <h2>Alta forecast</h2><div id="days" class="days"></div>
+ <p class="links"><a href="https://www.weather.gov/slc/AvalancheWeather" target="_blank" rel="noopener">NWS canyon forecast ↗</a><a href="https://utahavalanchecenter.org/forecast/salt-lake" target="_blank" rel="noopener">Avalanche forecast ↗</a><a href="https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/" target="_blank" rel="noopener">Snowbird report ↗</a></p>
+</section>
+<section id="cams"><h1>Webcams</h1><div id="tabs" role="group" aria-label="Webcam group"></div><p id="camTime"></p><div id="grid"></div></section>
+</main>
+<footer>Unofficial. Reports can be late or wrong. During interlodge, stay inside until the Town of Alta says that it is lifted. Sources: Town of Alta, UDOT, Alta Ski Area, Snowbird, National Weather Service, Utah Avalanche Center via Avalanche.org, and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</footer>
+<script src="app.js"></script>
+</body></html>

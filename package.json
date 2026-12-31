@@ -1,0 +1,10 @@
+{
+ "name": "lcc-alerts",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "dev": "node dev.mjs",
+  "test": "node --test interlodge.test.mjs worker.test.mjs",
+  "deploy": "npx wrangler deploy"
+ }
+}
