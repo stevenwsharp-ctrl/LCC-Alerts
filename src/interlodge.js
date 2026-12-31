@@ -3,7 +3,7 @@
 export function plain(s){
  return String(s||'').replace(/<(?:\/p|br\s*\/?|\/li|\/h\d)>/gi,'. ').replace(/<[^>]+>/g,' ')
  .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n)).replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&(?:quot|ldquo|rdquo);/g,'"').replace(/&[a-z]+;/g,' ')
- .replace(/\s+/g,' ').replace(/(?:\s*\.){2,}/g,'.').replace(/([:!?])\s*\./g,'$1').trim()
+ .replace(/\s+/g,' ').replace(/(?:\s*\.){2,}/g,'.').replace(/\s+\./g,'.').replace(/([:!?])\s*\./g,'$1').trim()
 }
 export function mountainTime(s){
  // Alta publishes local time without a zone.
@@ -96,7 +96,7 @@ export function parseX(raw){
  return (v.data||[]).map(x=>({time:Date.parse(x.created_at),text:plain(x.text),user:users[x.author_id]||'',url:'https://x.com/i/web/status/'+String(x.id).replace(/\D/g,'')}))
 }
 const HOUR=3600000
-export function decide({alta,udot,x},now=Date.now()){
+export function decide({alta,udot,x,events},now=Date.now()){
  const says=[]
  const add=(source,text,time,url,limit,altaSource)=>{
  if(!text||!time||time>now+600000)return
@@ -119,6 +119,8 @@ export function decide({alta,udot,x},now=Date.now()){
  if(alta)roads.push({state:/clos/i.test(alta.road.status)?'closed':/open/i.test(alta.road.status)?'open':'other',time:alta.road.time||0,source:'Alta Ski Area'})
  for(const p of udot||[]){const s=roadState(p.title+'. '+p.text);if(s&&now-p.time<12*HOUR)roads.push({state:s,time:p.time,source:'UDOT Cottonwoods'})}
  for(const p of x||[]){const s=roadState(p.text);if(s&&now-p.time<12*HOUR)roads.push({state:s,time:p.time,source:'@'+p.user})}
+ // UDOT Traffic lists an event only while it is current.
+ for(const e of events||[])if(e.closed&&e.time)roads.push({state:'closed',time:e.time,source:'UDOT Traffic'})
  roads.sort((a,b)=>b.time-a.time)
  const road=roads[0]||null
 

@@ -35,11 +35,23 @@ export function parseBird(raw){
  if(!date)throw Error()
  return {time:mountainTime(date),new24:val('24 Hour Total'),new48:val('48 Hour Total'),base:val('Base Depth'),season:val('Season Total')}
 }
-function parseRoad(raw){
- return JSON.parse(raw).data.filter(x=>/SR[- ]?210|little cottonwood/i.test(JSON.stringify(x))).map(x=>({
-  name:plain(x.roadwayName||x.roadway||x.locationDescription||'SR-210'),
-  text:[x.type,x.roadCondition,x.weatherCondition,x.restriction!=='none'&&x.restriction,x.description].filter(v=>typeof v==='string'&&v).map(plain).join(' · ').slice(0,400),
-  date:plain(x.lastUpdated||x.startDate)})).filter(x=>x.text).slice(0,8)
+// "12/30/26, 8:17 PM" in Mountain Time.
+export function trafficTime(s){
+ const m=String(s||'').match(/^(\d+)\/(\d+)\/(\d\d), (\d+):(\d\d) ([AP])M/)
+ if(!m)return null
+ const p=n=>String(n).padStart(2,'0')
+ return mountainTime('20'+m[3]+'-'+p(m[1])+'-'+p(m[2])+' '+p(+m[4]%12+(m[6]==='P'?12:0))+':'+m[5]+':00')
+}
+export function parseRoad(raw){
+ const seen=new Set()
+ return JSON.parse(raw).data.map(x=>{
+  const name=plain(x.roadwayName||x.roadway||x.locationDescription||'SR-210').replace(/\s*\((?:WB|EB|NB|SB)\)$/,'')
+  const text=[x.roadCondition,x.weatherCondition,x.restriction,x.description].filter(v=>typeof v==='string').map(plain)
+   .filter(v=>v&&!/^(?:unknown|none)$/i.test(v)&&v.replace(/\s*\((?:WB|EB|NB|SB)\)$/,'')!==name).join(' · ').slice(0,400)
+  const all=name+' '+text+' '+plain(x.locationDescription),date=plain(x.lastUpdated||x.startDate)
+  return {name,text:text||'No current report',date,time:trafficTime(date),lcc:/little cottonwood|white pine|\balta\b/i.test(all),
+   closed:/little cottonwood/i.test(all)&&/\broad (?:is )?closed|all lanes (?:are )?(?:blocked|closed)|full closure/i.test(text)}
+ }).filter(x=>{const k=x.name+x.text;return x.lcc&&!seen.has(k)&&seen.add(k)}).slice(0,8)
 }
 function parseNws(raw){
  return JSON.parse(raw).features.map(f=>({event:f.properties.event,headline:plain(f.properties.headline),severity:f.properties.severity,ends:Date.parse(f.properties.ends||f.properties.expires)||null}))
@@ -90,9 +102,9 @@ async function feed(k,token){
 async function many(keys){return Object.fromEntries(await Promise.all(keys.map(async k=>[k,await feed(k)])))}
 export async function status(env){
  const token=env?.X_BEARER_TOKEN
- const [{alta,udot},x]=await Promise.all([many(['alta','udot']),token?feed('x',token):null])
- const canyon=(udot.data||[]).filter(p=>/210|little cottonwood|\blcc\b|canyon/i.test(p.title+' '+p.text)).slice(0,5)
- return {time:Date.now(),...decide({alta:alta.data,udot:udot.data,x:x?.data}),
+ const [{alta,udot,events},x]=await Promise.all([many(['alta','udot','events']),token?feed('x',token):null])
+ const canyon=(udot.data||[]).filter(p=>/210|little cottonwood|\blcc\b|canyon/i.test(p.title+' '+p.text)&&Date.now()-p.time<4*86400000).slice(0,5)
+ return {time:Date.now(),...decide({alta:alta.data,udot:udot.data,x:x?.data,events:events.data}),
   alta:alta.data&&{road:alta.data.road,bar:alta.data.bar},posts:canyon,
   sources:{Alta:{ok:!!alta.data,time:alta.time},UDOT:{ok:!!udot.data,time:udot.time},...(token&&{X:{ok:!!x.data,time:x.time}})}}
 }

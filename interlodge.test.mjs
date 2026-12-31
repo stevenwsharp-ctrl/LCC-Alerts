@@ -43,6 +43,11 @@ test('verdicts',()=>{
  assert.equal(v(alta(),[],[{user:'AltaCentral',text:'Interlodge effective immediately.',time:now-60000}]),'yes')
  assert.equal(v(alta('Closed',null,now-H),[post('Interlodge for the Town of Alta has been lifted.',9)]),'road')
 })
+test('UDOT Traffic closure is an early warning, but does not hide a later lift',()=>{
+ const events=[{closed:true,time:now-2*H}]
+ assert.equal(decide({alta:alta(),udot:[],events},now).verdict,'road')
+ assert.equal(decide({alta:alta(),udot:[post('Interlodge for the Town of Alta has been lifted.',1)],events},now).verdict,'lifted')
+})
 test('scheduled start becomes yes',()=>{
  const text='Interlodge travel restrictions for the Town of Alta will go into effect at 6:00 am.'
  const made=mountainTime('2026-12-30 20:00:00'),u=[{title:'',text,time:made}]
